@@ -1,0 +1,67 @@
+### 1. Happy Path: Standard Approval
+# Expect: "allowed": true
+POST http://localhost:8090/api/auth/verify
+Content-Type: application/json
+
+{
+  "userId": "john.doe",
+  "service": "REGISTRY",
+  "function": "APPROVE_PAYMENT",
+  "role": "MAKER",
+  "amount": 50000.0,
+  "channelId": "MOBILE_IOS",
+  "deviceTrust": 80,
+  "ipAddress": "203.111.222.123"
+}
+
+###
+
+### 2. Rejection: Amount too High
+# Expect: "allowed": false (Amount > 1,000,000)
+POST http://localhost:8090/api/auth/verify
+Content-Type: application/json
+
+{
+  "userId": "john.doe",
+  "service": "REGISTRY",
+  "function": "APPROVE_PAYMENT",
+  "role": "MAKER",
+  "amount": 2500000.0,
+  "channelId": "MOBILE_IOS",
+  "deviceTrust": 80,
+  "ipAddress": "203.111.222.123"
+}
+
+###
+
+### 3. Rejection: Unknown Policy (Wrong Role)
+# Expect: "allowed": false (No Policy Found)
+POST http://localhost:8090/api/auth/verify
+Content-Type: application/json
+
+{
+  "userId": "john.doe",
+  "service": "REGISTRY",
+  "function": "APPROVE_PAYMENT",
+  "role": "HACKER",
+  "amount": 100.0,
+  "channelId": "WEB",
+  "deviceTrust": 10,
+  "ipAddress": "1.1.1.1"
+}
+
+
+
+### 4. FULL INTEGRATION: Workflow + Security
+# 1. TSD (8080) receives request
+# 2. TSD calls One ID (8090) -> returns TRUE
+# 3. TSD runs Workflow -> returns SUCCESS
+POST http://localhost:8080/api/workflow/execute
+Content-Type: application/json
+
+{
+  "user": "john.doe",
+  "action": "CREATE_PROJECT",
+  "project_name": "Skyfall",
+  "data_context": "BOND_ISSUANCE"
+}
